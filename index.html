@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gastos Compartidos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    
+    <header class="hero-panel">
+      <div class="hero-copy">
+        <span class="eyebrow">Sistema de Viaje</span>
+        <h1>Control de Gastos</h1>
+        <p class="subtitle">Gestión simplificada de préstamos y balances compartidos en tiempo real.</p>
+      </div>
+      <div class="hero-status-block">
+        <div class="status-card" id="connectionStatus">Conectando...</div>
+        <div class="highlight-card">
+          <span class="highlight-label">Balance Actual</span>
+          <strong id="balanceText">Sin deuda</strong>
+          <p id="balanceDetail">No hay registros activos.</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="summary-grid" aria-label="Resumen de saldos">
+      <article class="summary-card summary-card-tistipi">
+        <div class="summary-top">
+          <span class="summary-dot"></span>
+          <span class="label">Tistipi prestó</span>
+        </div>
+        <strong id="totalTistipi">0.00</strong>
+      </article>
+
+      <article class="summary-card summary-card-patty">
+        <div class="summary-top">
+          <span class="summary-dot"></span>
+          <span class="label">Patty prestó</span>
+        </div>
+        <strong id="totalPatty">0.00</strong>
+      </article>
+
+      <article class="summary-card summary-card-info">
+        <div class="summary-top">
+          <span class="summary-dot"></span>
+          <span class="label">Total registros</span>
+        </div>
+        <strong id="historyCount">0</strong>
+        <span class="hint">Moneda: <span id="currentCurrencyLabel">USD</span></span>
+      </article>
+    </section>
+
+    <div class="content-grid">
+      
+      <form class="form-card" id="expenseForm">
+        <div class="card-topbar">
+          <div>
+            <h2>Nuevo préstamo</h2>
+          </div>
+          <span class="icon-badge">+</span>
+        </div>
+
+        <div class="form-row two-cols">
+          <label>
+            Pagado por
+            <select id="prestamista" required>
+              <option value="Tistipi">Tistipi</option>
+              <option value="Patty">Patty</option>
+            </select>
+          </label>
+
+          <label>
+            Beneficiario
+            <select id="deudor" required>
+              <option value="Patty">Patty</option>
+              <option value="Tistipi">Tistipi</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-row two-cols">
+          <label>
+            Monto
+            <input id="monto" type="number" step="0.01" min="0.01" placeholder="0.00" required />
+          </label>
+
+          <label>
+            Moneda
+            <select id="moneda" required>
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+              <option value="BOB">BOB</option>
+              <option value="ARS">ARS</option>
+              <option value="BRL">BRL</option>
+              <option value="CLP">CLP</option>
+              <option value="PEN">PEN</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-row two-cols">
+          <label>
+            Fecha
+            <input id="fecha" type="date" required />
+          </label>
+
+          <label>
+            Categoría
+            <select id="categoria" required>
+              <option value="Comida">Comida</option>
+              <option value="Transporte">Transporte</option>
+              <option value="Hospedaje">Hospedaje</option>
+              <option value="Compras">Compras</option>
+              <option value="Entradas / turismo">Turismo</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </label>
+        </div>
+
+        <label>
+          Concepto
+          <input id="concepto" type="text" maxlength="120" placeholder="Ej. Cena, transporte, hotel" required />
+        </label>
+
+        <label>
+          Nota opcional
+          <textarea id="nota" maxlength="250" placeholder="Detalles adicionales del gasto..."></textarea>
+        </label>
+
+        <button type="submit" id="submitBtn">Guardar registro</button>
+        <p class="form-message" id="formMessage" aria-live="polite"></p>
+      </form>
+
+      <section class="table-card history-card">
+        <div class="card-topbar history-head">
+          <div>
+            <h2>Historial</h2>
+          </div>
+          <button class="secondary-btn" id="refreshBtn" type="button">Actualizar</button>
+        </div>
+
+        <div class="history-toolbar">
+          <label class="compact-field">
+            Filtrar por moneda
+            <select id="currencyFilter">
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+              <option value="BOB">BOB</option>
+              <option value="ARS">ARS</option>
+              <option value="BRL">BRL</option>
+              <option value="CLP">CLP</option>
+              <option value="PEN">PEN</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="mobile-history" id="mobileHistory">
+          <article class="empty-mobile-card">Cargando registros...</article>
+        </div>
+
+        <div class="table-wrapper desktop-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Prestó</th>
+                <th>Debe</th>
+                <th>Concepto</th>
+                <th>Monto</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="expensesBody">
+              <tr><td colspan="6" class="empty-state">Cargando registros...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
